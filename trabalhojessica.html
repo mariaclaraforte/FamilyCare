@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Family Care</title>
+    <style>
+        :root {
+            --bg: #f7fafc;
+            --card: #ffffff;
+            --primary: #06351d;
+            --muted: #6b7280;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --glass: rgba(255, 255, 255, 0.7);
+            --shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+            color: #0f172a
+        }
+
+        .app {
+            max-width: 1100px;
+            margin: 28px auto;
+            padding: 18px
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #021e15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: var(--shadow)
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 18px
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 0;
+            cursor: pointer
+        }
+
+        .ghost {
+            background: transparent;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            padding: 8px 10px;
+            border-radius: 10px;
+            cursor: pointer
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 18px
+        }
+
+        .sidebar {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            height: calc(100vh - 140px);
+            position: sticky;
+            top: 18px
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .nav button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            color: var(--muted)
+        }
+
+        .nav button.active {
+            background: linear-gradient(90deg, rgba(2, 47, 29, 0.12), rgba(5, 39, 27, 0.06));
+            color: var(--primary);
+            font-weight: 600
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #dae1de, #3d0a3c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dde0df;
+            font-weight: 700
+        }
+
+        .main {
+            min-height: 60vh
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px
+        }
+
+        .card {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: var(--shadow)
+        }
+
+        .card h3 {
+            margin: 0 0 8px 0
+        }
+
+        .reminder {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px dashed rgba(15, 23, 42, 0.04)
+        }
+
+        .med-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .med-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-radius: 10px;
+            border-left: 4px solid rgba(16, 185, 129, 0.12)
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent)
+        }
+
+        .family {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .member {
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.06), rgba(99, 102, 241, 0.03));
+            padding: 10px;
+            border-radius: 12px;
+            min-width: 150px;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .bnav {
+            display: none
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center
+        }
+
+        .modal {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 12px;
+            width: 420px;
+            box-shadow: 0 12px 36px rgba(2, 6, 23, 0.28)
+        }
+
+        .modal h2 {
+            margin: 0 0 8px
+        }
+
+        .modal p {
+            color: var(--muted)
+        }
+
+        .auth {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 70vh
+        }
+
+        .auth-card {
+            width: 360px;
+            background: linear-gradient(180deg, white, #fbfdff);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: var(--shadow)
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px
+        }
+
+        input[type=email],
+        input[type=password],
+        input[type=text] {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(15, 23, 42, 0.06)
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .small {
+            font-size: 13px
+        }
+
+        @media (max-width:900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: flex;
+                flex-direction: row;
+                gap: 8px;
+                height: auto;
+                position: static
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .bnav {
+                display: flex;
+                position: fixed;
+                bottom: 12px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--card);
+                padding: 8px;
+                border-radius: 999px;
+                gap: 10px;
+                box-shadow: var(--shadow)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app" id="app">
+        <div class="topbar">
+            <div class="brand">
+                <div class="logo" style="padding:0;background:none;box-shadow:none">
+                    <img src="WhatsApp Image 2025-11-26 at 19.22.06.jpeg" alt="Logo"
+                        style="width:48px;height:48px;object-fit:contain;" />
+                </div>
+                <div>
+                    <h1>Family Care</h1>
+                    <div class="muted small">Gerenciamento de saúde familiar</div>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="ghost" id="openPrivacy">Aviso de Privacidade</button>
+                <button class="btn" id="signOutBtn">Sair</button>
+            </div>
+        </div>
+
+        <div class="layout">
+
+            <aside class="sidebar">
+                <div class="profile">
+                    <div class="avatar">MC</div>
+                    <div>
+                        <div style="font-weight:700">Maria Clara</div>
+                        <div class="muted small">Responsável</div>
+                    </div>
+                </div>
+
+                <nav class="nav" id="nav">
+                    <button class="active" data-view="home">Menu</button>
+                    <button data-view="agenda">Agenda</button>
+                    <button data-view="meds">Medicamentos</button>
+                    <button data-view="vaccines">Vacinas</button>
+                    <button data-view="history">Histórico</button>
+                    <button data-view="family">Familia</button>
+                    <button data-view="settings">Configurações</button>
+                </nav>
+
+                <div style="margin-top:14px;border-top:1px dashed rgba(15,23,42,0.03);padding-top:12px">
+                    <div class="muted small">Vínculo:</div>
+                    <div style="font-weight:600">Universidade Estadual do Rio Grande do Norte</div>
+                </div>
+            </aside>
+
+            <main class="main">
+
+                <section class="card" id="view-home">
+                    <div
+                        style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px">
+                        <div>
+                            <h2 style="margin:0">Olá, Maria!</h2>
+                            <div class="muted small">Aqui está um resumo rápido da sua família</div>
+                        </div>
+                        <div style="display:flex;gap:8px">
+                            <button class="ghost" id="exportBtn">Exportar dados</button>
+                            <button class="btn" id="addReminder">+ Lembrete</button>
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div class="card">
+                            <h3>Próximos lembretes</h3>
+                            <div class="reminder" style="margin-top:8px">
+                                <div>
+                                    <div style="font-weight:600">Tomar Amoxicilina</div>
+                                    <div class="muted small">Hoje — 14:00 • Joaquim
+                                    </div>
+                                </div>
+                                <div class="muted small">02:15 horas restantes</div>
+                            </div>
+
+                            <div style="margin-top:10px" class="muted small">Histórico de últimas tomadas</div>
+                            <div style="display:flex;gap:8px;margin-top:8px">
+                                <div class="pill">
+                                    <div class="dot"></div>
+                                    <div class="small">Paracetamol — 08:00</div>
+                                </div>
+                                <div class="pill">
+                                    <div class="dot"></div>
+                                    <div class="small">Vitamina D — 09:00</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="card">
+                            <h3>Resumo da conta</h3>
+                            <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+                                <div style="flex:1">
+                                    <div class="muted small">Membros</div>
+                                    <div style="font-weight:700">4</div>
+                                </div>
+                                <div style="flex:1">
+                                    <div class="muted small">Próxima consulta</div>
+                                    <div style="font-weight:700">Dentista — 2025-12-05</div>
+                                </div>
+                                <div style="flex:1">
+                                    <div class="muted small">Exames</div>
+                                    <div style="font-weight:700">12 anexados</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:12px">
+                                <h4 style="margin:0 0 8px 0">Medicamentos em dia</h4>
+                                <div class="med-list">
+                                    <div class="med-item">
+                                        <div class="pill">
+                                            <div class="dot"></div>
+                                            <div>
+                                                <div style="font-weight:600">Dipirona</div>
+                                                <div class="muted small">500 mg — Joaquim</div>
+                                            </div>
+                                        </div>
+                                        <div class="small muted">Próxima: 14:00</div>
+                                    </div>
+
+                                    <div class="med-item">
+                                        <div class="pill">
+                                            <div class="dot"></div>
+                                            <div>
+                                                <div style="font-weight:600">Vitamina D</div>
+                                                <div class="muted small">1000 UI — Maria</div>
+                                            </div>
+                                        </div>
+                                        <div class="small muted">Próxima: 09:00</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px" class="card">
+                        <h3>Atalhos rápidos</h3>
+                        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+                            <button class="ghost">Nova consulta</button>
+                            <button class="ghost">Adicionar medicamento</button>
+                            <button class="ghost">Enviar exame</button>
+                            <button class="ghost">Compartilhar perfil</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" id="view-agenda" style="display:none">
+                    <div style="display:flex;align-items:center;justify-content:space-between">
+                        <h2 style="margin:0">Agenda</h2>
+                        <div><button class="btn">+ Nova consulta</button></div>
+                    </div>
+
+                    <div style="margin-top:12px">
+                        <div class="muted small">Calendário</div>
+                        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+                            <div class="card" style="flex:1;min-width:240px">
+                                <div style="font-weight:700">2025-12-05</div>
+                                <div class="muted small">Dentista — 10:00 — Clínica Sorriso</div>
+                            </div>
+                            <div class="card" style="flex:1;min-width:240px">
+                                <div style="font-weight:700">2025-12-10</div>
+                                <div class="muted small">Pediatra — 15:00 — Drª. Patrícia</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" id="view-meds" style="display:none">
+                    <div style="display:flex;align-items:center;justify-content:space-between">
+                        <h2 style="margin:0">Medicamentos</h2>
+                        <div><button class="btn" id="addMedBtn">+ Adicionar medicamento</button></div>
+                    </div>
+
+                    <div style="margin-top:12px">
+                        <div class="muted small">Lista</div>
+                        <div class="med-list" id="medList">
+                        </div>
+                    </div>
+                </section>
+                >
+                <section class="card" id="view-vaccines" style="display:none">
+                    <h2>Carteira de Vacinação</h2>
+                    <div style="margin-top:10px" class="family">
+                        <div class="member">
+                            <div
+                                style="width:42px;height:42px;border-radius:8px;background:#fde68a;display:flex;align-items:center;justify-content:center">
+                                J</div>
+                            <div>
+                                <div style="font-weight:700">Joaquim</div>
+                                <div class="muted small">Última: 2024-08-10</div>
+                            </div>
+                        </div>
+                        <div class="member">
+                            <div
+                                style="width:42px;height:42px;border-radius:8px;background:#bfdbfe;display:flex;align-items:center;justify-content:center">
+                                M</div>
+                            <div>
+                                <div style="font-weight:700">Maria</div>
+                                <div class="muted small">Em dia</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="card" id="view-history" style="display:none">
+                    <h2>Histórico Médico</h2>
+                    <div style="margin-top:8px">
+                        <div class="muted small">Exames e diagnósticos</div>
+                        <div style="margin-top:8px;display:flex;flex-direction:column;gap:10px">
+                            <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+                                <div>
+                                    <div style="font-weight:600">Hemograma completo</div>
+                                    <div class="muted small">Enviado: 2025-06-10 — Laboratório Central</div>
+                                </div>
+                                <div><button class="ghost">Baixar</button></div>
+                            </div>
+
+                            <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+                                <div>
+                                    <div style="font-weight:600">Receita — Amoxicilina</div>
+                                    <div class="muted small">Emitida: 2025-09-12 — Dr. Pedro</div>
+                                </div>
+                                <div><button class="ghost">Ver</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" id="view-family" style="display:none">
+                    <h2>Perfis Familiares</h2>
+                    <div style="margin-top:10px" class="family">
+                        <div class="member">
+                            <div
+                                style="width:48px;height:48px;border-radius:8px;background:#fde68a;display:flex;align-items:center;justify-content:center">
+                                J</div>
+                            <div>
+                                <div style="font-weight:700">Joaquim — 10 anos</div>
+                                <div class="muted small">Membro principal</div>
+                            </div>
+                        </div>
+                        <div class="member">
+                            <div
+                                style="width:48px;height:48px;border-radius:8px;background:#c7d2fe;display:flex;align-items:center;justify-content:center">
+                                M</div>
+                            <div>
+                                <div style="font-weight:700">Maria — 32 anos</div>
+                                <div class="muted small">Responsável</div>
+                            </div>
+                        </div>
+                        <div class="member" style="cursor:pointer" id="addMember">
+                            <div
+                                style="width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center">
+                                +</div>
+                            <div>
+                                <div style="font-weight:700">Adicionar membro</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" id="view-settings" style="display:none">
+                    <h2>Configurações</h2>
+                    <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
+                        <div class="card">
+                            <div style="display:flex;justify-content:space-between;align-items:center">
+                                <div>
+                                    <div style="font-weight:700">Privacidade</div>
+                                    <div class="muted small">Gerencie consentimentos e exporte dados</div>
+                                </div>
+                                <div><button class="ghost" id="openPrivacy2">Abrir</button></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div style="display:flex;justify-content:space-between;align-items:center">
+                                <div>
+                                    <div style="font-weight:700">Segurança</div>
+                                    <div class="muted small">Ver logins de acesso</div>
+                                </div>
+                                <div><button class="ghost">Configurar</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+        <div class="bnav" style="display:none">
+            <button class="ghost">Home</button>
+            <button class="ghost">Agenda</button>
+            <button class="ghost">Meds</button>
+            <button class="ghost">Perfil</button>
+        </div>
+
+        <div id="modalBackdrop" class="modal-backdrop">
+            <div class="modal" role="dialog" aria-modal="true">
+                <h2>Aviso de Privacidade</h2>
+                <p> O FamilyCare coleta dados pessoais e de saúde necessários para oferecer agendamento, armazenamento de exames e lembretes.</p>
+                <p> Os dados são tratados em conformidade com a LGPD e não são vendidos a terceiros.</p>
+                <p> Você pode solicitar a exportação ou exclusão dos seus dados a qualquer momento.</p>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+                    <button class="ghost" id="closeModal">Fechar</button>
+                    <button class="btn" id="agreeBtn">Concordo</button>
+                </div>
+            </div>
+        </div>
+       
+        <script>
+
+function animateSection(section) {
+    section.style.opacity = "0";
+    section.style.transform = "translateY(10px)";
+    requestAnimationFrame(() => {
+        section.style.transition = "opacity .35s ease, transform .35s ease";
+        section.style.opacity = "1";
+        section.style.transform = "translateY(0)";
+    });
+}
+
+document.querySelectorAll('#nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+
+        document.querySelectorAll('#nav button')
+            .forEach(b => b.classList.remove('active'));
+
+        btn.classList.add('active');
+
+        const view = btn.getAttribute('data-view');
+
+        document.querySelectorAll('main section.card')
+            .forEach(s => s.style.display = 'none');
+
+        const show = document.getElementById('view-' + view);
+        show.style.display = 'block';
+        animateSection(show);
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+});
+
+let toastOffset = 20;
+function notify(msg, type = "info") {
+    const toast = document.createElement("div");
+    toast.textContent = msg;
+
+    toast.style.position = "fixed";
+    toast.style.right = "20px";
+    toast.style.bottom = toastOffset + "px";
+    toast.style.padding = "12px 16px";
+    toast.style.borderRadius = "10px";
+    toast.style.background = type === "ok" ? "#3cbf88" : "#0f172a";
+    toast.style.color = "white";
+    toast.style.boxShadow = "0 4px 12px rgba(0,0,0,0.25)";
+    toast.style.transition = "all .3s ease";
+    toast.style.opacity = "0";
+
+    document.body.appendChild(toast);
+
+    requestAnimationFrame(() => toast.style.opacity = "1");
+
+    toastOffset += 60;
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => {
+            toast.remove();
+            toastOffset -= 60;
+        }, 300);
+    }, 2500);
+}
+
+const backdrop = document.getElementById('modalBackdrop');
+
+function openModal() {
+    backdrop.style.display = 'flex';
+    requestAnimationFrame(() => {
+        backdrop.style.opacity = "1";
+    });
+}
+
+function closeModal() {
+    backdrop.style.opacity = "0";
+    setTimeout(() => backdrop.style.display = 'none', 250);
+}
+
+document.getElementById('openPrivacy').onclick = openModal;
+document.getElementById('openPrivacy2').onclick = openModal;
+document.getElementById('closeModal').onclick = closeModal;
+
+document.getElementById('agreeBtn').onclick = () => {
+    closeModal();
+    notify("Você concordou com o aviso de privacidade!", "ok");
+};
+
+let dark = false;
+document.addEventListener('keydown', e => {
+    if (e.key === "t") {
+        dark = !dark;
+
+        document.documentElement.style.setProperty(
+            "--bg",
+            dark ? "#0f172a" : "#f7fafc"
+        );
+        document.documentElement.style.setProperty(
+            "--card",
+            dark ? "#1e293b" : "#ffffff"
+        );
+        document.documentElement.style.setProperty(
+            "--muted",
+            dark ? "#cbd5e1" : "#6b7280"
+        );
+
+        notify(dark ? "Tema escuro ativado" : "Tema claro ativado", "ok");
+    }
+});
+
+let meds = JSON.parse(localStorage.getItem("meds")) || [];
+
+function saveMeds() {
+    localStorage.setItem("meds", JSON.stringify(meds));
+}
+
+function renderMeds() {
+    const el = document.getElementById('medList');
+    el.innerHTML = "";
+
+    meds.forEach((m, i) => {
+        const div = document.createElement("div");
+        div.className = "med-item";
+        div.style.transition = "opacity .3s ease";
+        div.innerHTML = `
+            <div class="pill">
+                <div class="dot"></div>
+                <div>
+                    <div style="font-weight:600">${m.name}</div>
+                    <div class="muted small">${m.dose} — ${m.owner}</div>
+                </div>
+            </div>
+            <div class="small muted">
+                Próxima: ${m.next}
+                <button class="ghost" data-i="${i}" style="margin-left:8px">Marcar</button>
+            </div>
+        `;
+
+        el.appendChild(div);
+    });
+
+    el.querySelectorAll(".ghost[data-i]").forEach(btn => {
+        btn.onclick = () => {
+            const i = btn.getAttribute("data-i");
+            notify(`Medicamento ${meds[i].name} marcado!`, "ok");
+            meds.splice(i, 1);
+            saveMeds();
+            renderMeds();
+        };
+    });
+}
+
+renderMeds();
+
+document.getElementById("addMedBtn").onclick = () => {
+    const name = prompt("Nome do medicamento:");
+    if (!name) return notify("Nome obrigatório!");
+
+    const dose = prompt("Dose:") || "—";
+    const owner = prompt("Usuário:") || "—";
+    const next = prompt("Próxima dose:") || "—";
+
+    meds.push({ name, dose, owner, next });
+    saveMeds();
+    renderMeds();
+    notify("Medicamento adicionado!", "ok");
+};
+
+document.getElementById("addMember").onclick = () => {
+    const name = prompt("Nome do novo membro:");
+    if (!name) return notify("Nome obrigatório!");
+
+    notify(`Membro ${name} adicionado!`, "ok");
+};
+
+document.getElementById("exportBtn").onclick = () => {
+    const payload = {
+        data: new Date().toISOString(),
+        meds,
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "familycare-dados.json";
+    a.click();
+
+    notify("Dados exportados com sucesso!", "ok");
+};
+
+document.getElementById('signOutBtn').onclick = () => {
+    if (confirm("Deseja realmente sair?")) {
+        notify("Sessão encerrada!", "info");
+    }
+};
+
+function checkMobile() {
+    const bn = document.querySelector('.bnav');
+    bn.style.display = window.innerWidth <= 900 ? "flex" : "none";
+}
+
+window.addEventListener("resize", checkMobile);
+checkMobile();
+
+</script>
+
+    </div>
+</body>
+
+</html>
